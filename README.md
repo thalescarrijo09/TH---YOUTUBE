@@ -9,7 +9,7 @@ Pipeline completo e reutilizável para **engenharia reversa cinematográfica** e
 - **Estilo de Referência:** Engenharia reversa de *Brilhante* (2021) — *cel-shading* de livro ilustrado, contornos em nanquim roxo-carvão, aquarela pastel, ícones flutuantes desenhados a giz e iluminação poética.
 - **Conteúdo:** História verificada (IBGE) da fundação de **Mineiros, Goiás** — chegada das famílias **Carrijo de Rezende** em `1873`, descoberta de diamantes no **Rio Verde**, **Córrego Moita Redonda / Vila do Cedro**, **Igreja Matriz do Divino Espírito Santo**, marcos de `24/05/1905` e `31/10/1938`, **Morro da Pedra Aparada** e os cupinzeiros bioluminescentes do **Parque Nacional das Emas**.
 - **Formato:** `1080×1920` (`9:16`), `24 fps`, `03:05`, narração automática em PT-BR (**Gemini TTS**) + trilha acústica original (`80 BPM`) com *sidechain ducking* e legendas sincronizadas.
-- **Download do Vídeo MP4:** Disponível na aba **[Releases](../../releases)** deste repositório (`mineiros_fundacao_9x16_web.mp4` 1080p otimizado e `mineiros_fundacao_9x16.mp4` Master CRF 18).
+- **Download / Assistir o Vídeo MP4:** [`videos/mineiros_fundacao_9x16.mp4`](videos/mineiros_fundacao_9x16.mp4) (`1080×1920`, `24 fps`, `H.264 + AAC`, pronto para baixar direto pelo GitHub).
 
 ---
 
