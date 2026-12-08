@@ -1,0 +1,11 @@
+.venv/
+.tmp_skills_install/
+node_modules/
+__pycache__/
+*.pyc
+.env
+out/
+render_chunks/
+project/*/audio/*.wav
+project/*/audio/tts/
+project/*/audit/*.png

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brilhante: A Fundação de Mineiros (GO) — 9:16</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0b14;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 9:16 stage container: fills full viewport in capture mode, centered phone ratio in browser preview */
+    #stage {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      overflow: hidden;
+      background: #141226;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+    }
+    body.capture-mode #stage {
+      width: 100vw;
+      height: 100vh;
+      box-shadow: none;
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Procedural watercolor paper grain overlay */
+    #paper-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.14;
+      z-index: 2;
+    }
+
+    /* Soft painterly vignette */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, rgba(20,16,36,0) 54%, rgba(16,12,28,0.44) 100%);
+      z-index: 3;
+    }
+
+    /* 2D Storybook Chalk Icons & Sparkling Stars SVG Overlay */
+    #storybook-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* White-gold luminous flash transition layer (S06) */
+    #flash-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fff7df 55%, #ffe6a8 100%);
+      opacity: 0;
+      z-index: 6;
+    }
+
+    /* Epilogue solid obsidian card (S12) */
+    #epilogue-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, #19142a 0%, #0b0912 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 11%;
+      text-align: center;
+      opacity: 0;
+      z-index: 7;
+    }
+    #epilogue-quote {
+      color: #fffaf0;
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      font-size: clamp(22px, 4.4vw, 52px);
+      line-height: 1.42;
+      letter-spacing: 0.01em;
+      text-shadow: 0 0 28px rgba(255, 218, 128, 0.45);
+      margin-bottom: 5%;
+    }
+    #epilogue-sub {
+      color: #ffd98a;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: clamp(11px, 2.2vw, 24px);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+    #epilogue-credit {
+      position: absolute;
+      bottom: 14%;
+      color: rgba(255, 245, 225, 0.55);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: clamp(9px, 1.7vw, 18px);
+      letter-spacing: 0.14em;
+    }
+
+    /* Safe-zone Typography Layer (9:16 Shorts/Reels compliant: top >= 14%, bottom >= 20%) */
+    #ui-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Hand-drawn Opening Title (mirrors "Brilhante" title card) */
+    #opening-title {
+      position: absolute;
+      top: 17%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    #opening-title .main-script {
+      font-family: 'Brush Script MT', 'Segoe Script', 'Georgia', cursive, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(44px, 11vw, 128px);
+      color: #fffdf7;
+      text-shadow: 0 4px 24px rgba(42, 36, 56, 0.55), 0 0 32px rgba(255, 220, 130, 0.65);
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+    }
+    #opening-title .sub-script {
+      margin-top: 1.2%;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: clamp(11px, 2.3vw, 26px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #ffe9b3;
+      text-shadow: 0 2px 12px rgba(20, 14, 34, 0.75);
+    }
+
+    /* Historical Milestone Pill Badge (top safe zone) */
+    #milestone-badge {
+      position: absolute;
+      top: 14.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1.1% 4.2%;
+      border-radius: 999px;
+      background: rgba(26, 20, 44, 0.56);
+      border: 1.5px solid rgba(255, 226, 152, 0.65);
+      backdrop-filter: blur(6px);
+      color: #fff4d6;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 600;
+      font-size: clamp(11px, 2.3vw, 25px);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+    }
+
+    /* Clean PT-BR Active Subtitle Box (bottom 21% safe zone for Shorts/Reels) */
+    #subtitle-box {
+      position: absolute;
+      bottom: 20.5%;
+      left: 7%;
+      right: 7%;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+    }
+    #subtitle-text {
+      display: inline-block;
+      max-width: 100%;
+      padding: 2.0% 4.2%;
+      border-radius: 16px;
+      background: rgba(20, 16, 36, 0.64);
+      border: 1px solid rgba(255, 238, 200, 0.28);
+      color: #fffcf5;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 600;
+      font-size: clamp(14px, 3.35vw, 37px);
+      line-height: 1.38;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 10px 30px rgba(10, 8, 20, 0.35);
+    }
+
+    /* Interactive Preview Controls (automatically hidden in ?capture=1 mode) */
+    #hud {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      background: rgba(14, 12, 24, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 8px 10px;
+      color: #f4f1ea;
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
+    body.capture-mode #hud { display: none !important; }
+    #hud-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #hud button {
+      background: #ffd166;
+      color: #1b1629;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #hud input[type="range"] { flex: 1; accent-color: #ffd166; }
+    #hud-scenes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .scene-pill {
+      background: rgba(255,255,255,0.1);
+      color: #ddd;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .scene-pill.active { background: #ffd166; color: #19142a; font-weight: 700; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="webgl-canvas"></canvas>
+    <canvas id="paper-overlay"></canvas>
+    <div id="vignette"></div>
+
+    <!-- Storybook Chalk Icons & Sparkles Overlay -->
+    <svg id="storybook-overlay" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="chalk-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- S01 Opening Sparkles around "Mineiros" -->
+      <g id="svg-s01-stars" opacity="0" filter="url(#chalk-glow)" stroke="#fff7d6" fill="#fff7d6">
+        <path d="M220,335 L228,358 L250,366 L228,374 L220,396 L212,374 L190,366 L212,358 Z" />
+        <path d="M858,315 L865,334 L884,341 L865,348 L858,367 L851,348 L832,341 L851,334 Z" />
+        <path d="M790,468 L794,480 L806,484 L794,488 L790,500 L786,488 L774,484 L786,480 Z" />
+        <path d="M292,482 L296,492 L306,496 L296,500 L292,510 L288,500 L278,496 L288,492 Z" />
+      </g>
+
+      <!-- S03 Floating Hand-Drawn Chalk Icons (direct homage to Brilhante's floating icons!) -->
+      <g id="svg-s03-icons" opacity="0" filter="url(#chalk-glow)" stroke="#fff7e2" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Compass (top-left) -->
+        <g id="icon-compass" transform="translate(215, 560)">
+          <circle cx="0" cy="0" r="56" stroke-dasharray="10 6" />
+          <circle cx="0" cy="0" r="44" opacity="0.65" />
+          <polygon points="0,-34 11,0 0,34 -11,0" fill="#ffd166" fill-opacity="0.35" />
+          <line x1="-34" y1="0" x2="34" y2="0" opacity="0.7" />
+        </g>
+        <!-- Book "Inocência" (top-right) -->
+        <g id="icon-book" transform="translate(845, 535)">
+          <path d="M-54,-28 Q-27,-40 0,-26 Q27,-40 54,-28 L54,32 Q27,20 0,34 Q-27,20 -54,32 Z" fill="#fff7e2" fill-opacity="0.14" />
+          <line x1="0" y1="-26" x2="0" y2="34" />
+          <line x1="-38" y1="-6" x2="-12" y2="-4" opacity="0.75" />
+          <line x1="-38" y1="10" x2="-12" y2="12" opacity="0.75" />
+          <line x1="12" y1="-4" x2="38" y2="-6" opacity="0.75" />
+          <line x1="12" y1="12" x2="38" y2="10" opacity="0.75" />
+        </g>
+        <!-- Miner's Pickaxe (mid-left) -->
+        <g id="icon-pickaxe" transform="translate(195, 840)">
+          <line x1="-32" y1="42" x2="26" y2="-28" stroke-width="6" />
+          <path d="M-12,-42 Q26,-38 46,-6" stroke-width="7" />
+          <path d="M26,-28 L42,-44" opacity="0.7" />
+        </g>
+        <!-- Faceted Diamond (mid-right) -->
+        <g id="icon-diamond" transform="translate(865, 835)">
+          <polygon points="0,-46 42,-10 0,48 -42,-10" fill="#8af3ff" fill-opacity="0.28" />
+          <polyline points="-42,-10 42,-10" />
+          <polyline points="-22,-27 -12,-10 0,48 12,-10 22,-27" />
+        </g>
+      </g>
+
+      <!-- S11 Magical Floating Star & Heart Bokeh Silhouettes (echoing Brilhante finale) -->
+      <g id="svg-s11-bokeh" opacity="0" filter="url(#chalk-glow)">
+        <path d="M180,520 L191,550 L220,560 L191,570 L180,600 L169,570 L140,560 L169,550 Z" fill="#ffd166" fill-opacity="0.55" />
+        <path d="M880,440 L892,472 L924,484 L892,496 L880,528 L868,496 L836,484 L868,472 Z" fill="#52ffb8" fill-opacity="0.55" />
+        <path d="M540,360 L548,382 L570,390 L548,398 L540,420 L532,398 L510,390 L532,382 Z" fill="#ff8fab" fill-opacity="0.52" />
+        <circle cx="310" cy="420" r="24" fill="#52ffb8" fill-opacity="0.25" />
+        <circle cx="760" cy="610" r="32" fill="#ffd166" fill-opacity="0.22" />
+        <circle cx="440" cy="540" r="18" fill="#8af3ff" fill-opacity="0.28" />
+      </g>
+    </svg>
+
+    <div id="ui-layer">
+      <div id="opening-title">
+        <div class="main-script">Mineiros</div>
+        <div class="sub-script">Goiás · Desde 1873</div>
+      </div>
+      <div id="milestone-badge"></div>
+      <div id="subtitle-box">
+        <div id="subtitle-text"></div>
+      </div>
+    </div>
+
+    <div id="flash-layer"></div>
+
+    <div id="epilogue-layer">
+      <div id="epilogue-quote">“De um brilho no rio,<br/>nasceu uma cidade inteira.”</div>
+      <div id="epilogue-sub">Mineiros — Goiás · Desde 1873</div>
+      <div id="epilogue-credit">Base histórica: IBGE · Sudoeste Goiano</div>
+    </div>
+
+    <div id="hud">
+      <div id="hud-row">
+        <button id="btn-play">▶ Play</button>
+        <input id="scrubber" type="range" min="0" max="150" step="0.05" value="0" />
+        <span id="time-readout">00:00 / 00:00</span>
+      </div>
+      <div id="hud-scenes"></div>
+    </div>
+  </div>
+
+  <audio id="master-audio" src="./audio/master_mix.mp3" preload="auto"></audio>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
